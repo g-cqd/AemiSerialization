@@ -54,35 +54,33 @@ public struct DirectCommonDecoderBridge: CommonDecoder {
     public let cursor: _FastDecodeCursor
 
     @inlinable public init(cursor: _FastDecodeCursor) { self.cursor = cursor }
-    @inlinable @inline(__always) public var elementCountHint: Int { cursor.memberCount }
-    @inlinable @inline(__always) public func decodeNil() -> Bool { cursor.currentIsNull }
+    @inlinable public var elementCountHint: Int { cursor.memberCount }
+    @inlinable public func decodeNil() -> Bool { cursor.currentIsNull }
 
-    @inlinable @inline(__always) public mutating func decode(_ type: Bool.Type) throws(CodingError.Decoding) -> Bool {
+    @inlinable public mutating func decode(_ type: Bool.Type) throws(CodingError.Decoding) -> Bool {
         if let v = cursor.currentBoolOrNil() { return v }
         throw .typeMismatch(expected: "Bool", context: "json")
     }
-    @inlinable @inline(__always) public mutating func decode(_ type: String.Type) throws(CodingError.Decoding) -> String
-    {
+    @inlinable public mutating func decode(_ type: String.Type) throws(CodingError.Decoding) -> String {
         if let v = cursor.currentStringOrNil() { return v }
         throw .typeMismatch(expected: "String", context: "json")
     }
-    @inlinable @inline(__always) public mutating func decode(_ type: Double.Type) throws(CodingError.Decoding) -> Double
-    {
+    @inlinable public mutating func decode(_ type: Double.Type) throws(CodingError.Decoding) -> Double {
         if let v = cursor.currentDoubleOrNil() { return v }
         throw .typeMismatch(expected: "Double", context: "json")
     }
-    @inlinable @inline(__always) public mutating func decode(_ type: Float.Type) throws(CodingError.Decoding) -> Float {
+    @inlinable public mutating func decode(_ type: Float.Type) throws(CodingError.Decoding) -> Float {
         if let v = cursor.currentFloatOrNil() { return v }
         throw .typeMismatch(expected: "Float", context: "json")
     }
-    @inlinable @inline(__always) public mutating func decodeInteger<T: FixedWidthInteger>(_ type: T.Type)
+    @inlinable public mutating func decodeInteger<T: FixedWidthInteger>(_ type: T.Type)
         throws(CodingError.Decoding) -> T
     {
         if let v = cursor.currentIntegerOrNil(T.self) { return v }
         throw .typeMismatch(expected: "\(T.self)", context: "json")
     }
 
-    @inlinable @inline(__always)
+    @inlinable
     public mutating func forEachField(
         _ body: (DirectJSONKey, inout DirectCommonDecoderBridge) throws(CodingError.Decoding) -> Void
     ) throws(CodingError.Decoding) {
@@ -93,7 +91,7 @@ public struct DirectCommonDecoderBridge: CommonDecoder {
         }
     }
 
-    @inlinable @inline(__always)
+    @inlinable
     public mutating func forEachDictionaryEntry(
         _ body: (String, inout DirectCommonDecoderBridge) throws(CodingError.Decoding) -> Void
     ) throws(CodingError.Decoding) {
@@ -104,7 +102,7 @@ public struct DirectCommonDecoderBridge: CommonDecoder {
         }
     }
 
-    @inlinable @inline(__always)
+    @inlinable
     public mutating func forEachElement(
         _ body: (inout DirectCommonDecoderBridge) throws(CodingError.Decoding) -> Void
     ) throws(CodingError.Decoding) {

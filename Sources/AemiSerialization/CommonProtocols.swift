@@ -18,7 +18,7 @@ public protocol JSONEncodable: ~Copyable {
 
 /// Direct high-throughput JSON decoding protocol backed by `AemiJSONCodable._FastDecodeCursor`.
 public protocol JSONDecodable {
-    init(fromJSON cursor: AemiJSONDirectCursor) throws(CodingError.Decoding)
+    init(fromJSON cursor: borrowing AemiJSONDirectCursor) throws(CodingError.Decoding)
 }
 
 /// Combined direct JSON codable protocol.

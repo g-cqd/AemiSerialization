@@ -38,7 +38,7 @@ enum JSONCodegen {
     static func decodeStruct(_ fields: [FieldSpec], access: String) -> String {
         if fields.isEmpty {
             return """
-                \(access)init(fromJSON c: AemiJSONDirectCursor) throws(CodingError.Decoding) {
+                \(access)init(fromJSON c: borrowing AemiJSONDirectCursor) throws(CodingError.Decoding) {
                         try c.requireObject()
                         self.init()
                     }
@@ -74,7 +74,7 @@ enum JSONCodegen {
         lines.append(contentsOf: fields.enumerated().map { idx, f in "let __f_\(idx) = \(decodeFieldExpr(f, idx))" })
         lines.append("self.init(\(ctorArgs))")
         return """
-            \(access)init(fromJSON c: AemiJSONDirectCursor) throws(CodingError.Decoding) {
+            \(access)init(fromJSON c: borrowing AemiJSONDirectCursor) throws(CodingError.Decoding) {
                     \(lines.joined(separator: "\n        "))
                 }
             """
@@ -152,7 +152,7 @@ enum JSONCodegen {
             unknownBranch: "throw c.unknownEnumCase(__ck)"
         )
         return """
-            \(access)init(fromJSON c: AemiJSONDirectCursor) throws(CodingError.Decoding) {
+            \(access)init(fromJSON c: borrowing AemiJSONDirectCursor) throws(CodingError.Decoding) {
                     let (__ck, __payload) = try c.singleEnumCase()
                     \(branches)
                 }

@@ -7,8 +7,8 @@ extension _IntegerJSONCodable {
     public func encodeJSON(to writer: inout AemiJSONDirectWriter) throws(CodingError.Encoding) {
         writer.integer(self)
     }
-    @inlinable @inline(__always)
-    public init(fromJSON cursor: AemiJSONDirectCursor) throws(CodingError.Decoding) {
+    @inlinable
+    public init(fromJSON cursor: borrowing AemiJSONDirectCursor) throws(CodingError.Decoding) {
         if let v = cursor.inner.currentIntegerOrNil(Self.self) {
             self = v
             return
@@ -34,7 +34,7 @@ extension Bool: JSONCodable {
     {
         writer.bool(self)
     }
-    @inlinable @inline(__always) public init(fromJSON cursor: AemiJSONDirectCursor) throws(CodingError.Decoding) {
+    @inlinable public init(fromJSON cursor: borrowing AemiJSONDirectCursor) throws(CodingError.Decoding) {
         if let v = cursor.inner.currentBoolOrNil() {
             self = v
             return
@@ -49,7 +49,7 @@ extension String: JSONCodable {
     {
         writer.string(self)
     }
-    @inlinable @inline(__always) public init(fromJSON cursor: AemiJSONDirectCursor) throws(CodingError.Decoding) {
+    @inlinable public init(fromJSON cursor: borrowing AemiJSONDirectCursor) throws(CodingError.Decoding) {
         if let v = cursor.inner.currentStringOrNil() {
             self = v
             return
@@ -64,7 +64,7 @@ extension Double: JSONCodable {
     {
         try writer.double(self)
     }
-    @inlinable @inline(__always) public init(fromJSON cursor: AemiJSONDirectCursor) throws(CodingError.Decoding) {
+    @inlinable public init(fromJSON cursor: borrowing AemiJSONDirectCursor) throws(CodingError.Decoding) {
         if let v = cursor.inner.currentDoubleOrNil() {
             self = v
             return
@@ -79,7 +79,7 @@ extension Float: JSONCodable {
     {
         try writer.float(self)
     }
-    @inlinable @inline(__always) public init(fromJSON cursor: AemiJSONDirectCursor) throws(CodingError.Decoding) {
+    @inlinable public init(fromJSON cursor: borrowing AemiJSONDirectCursor) throws(CodingError.Decoding) {
         if let v = cursor.inner.currentFloatOrNil() {
             self = v
             return
@@ -102,7 +102,7 @@ extension Array: JSONEncodable where Element: JSONEncodable {
 
 extension Array: JSONDecodable where Element: JSONDecodable {
     @inlinable
-    public init(fromJSON cursor: AemiJSONDirectCursor) throws(CodingError.Decoding) {
+    public init(fromJSON cursor: borrowing AemiJSONDirectCursor) throws(CodingError.Decoding) {
         guard cursor.inner.isArray else { throw .typeMismatch(expected: "array", context: "json") }
         var result: [Element] = []
         let hint = cursor.memberCount
@@ -131,7 +131,7 @@ extension Dictionary: JSONEncodable where Key == String, Value: JSONEncodable {
 
 extension Dictionary: JSONDecodable where Key == String, Value: JSONDecodable {
     @inlinable
-    public init(fromJSON cursor: AemiJSONDirectCursor) throws(CodingError.Decoding) {
+    public init(fromJSON cursor: borrowing AemiJSONDirectCursor) throws(CodingError.Decoding) {
         guard cursor.inner.isObject else { throw .typeMismatch(expected: "object", context: "json") }
         var result: [String: Value] = [:]
         let hint = cursor.memberCount
