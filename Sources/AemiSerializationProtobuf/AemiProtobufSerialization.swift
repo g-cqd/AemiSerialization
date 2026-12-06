@@ -142,17 +142,18 @@ struct ProtoCommonDecoder: CommonDecoder {
     let bytes: [UInt8]
     let value: Value
     let limits: WireLimits
+    /// Messages enclosing `value`: the root message is at 0, a field of it at 1, and so on.
+    let depth: Int
 
     init(bytes: [UInt8], range: Range<Int>, limits: WireLimits) {
-        self.bytes = bytes
-        self.value = .message(range)
-        self.limits = limits
+        self.init(bytes: bytes, value: .message(range), limits: limits, depth: 0)
     }
 
-    init(bytes: [UInt8], value: Value, limits: WireLimits) {
+    init(bytes: [UInt8], value: Value, limits: WireLimits, depth: Int) {
         self.bytes = bytes
         self.value = value
         self.limits = limits
+        self.depth = depth
     }
 
     func decodeNil() -> Bool { false }
@@ -196,7 +197,8 @@ struct ProtoCommonDecoder: CommonDecoder {
         var grouped: [Int: [Value]] = [:]
         var order: [Int] = []
         do throws(WireError) {
-            try WireReader.withReader(over: bytes, in: range, depth: 0, limits: limits) { reader throws(WireError) in
+            try WireReader.withReader(over: bytes, in: range, depth: depth, limits: limits) {
+                reader throws(WireError) in
                 while let tag = try reader.nextTag() {
                     let num = Int(tag.fieldNumber.rawValue)
                     let val: Value
@@ -222,7 +224,8 @@ struct ProtoCommonDecoder: CommonDecoder {
             var child = ProtoCommonDecoder(
                 bytes: bytes,
                 value: vals.count == 1 ? last : .repeated(vals),
-                limits: limits
+                limits: limits,
+                depth: depth + 1
             )
             try body(ProtoDecodedKey(number: num), &child)
         }
@@ -234,7 +237,7 @@ struct ProtoCommonDecoder: CommonDecoder {
         let items: [Value]
         if case .repeated(let arr) = value { items = arr } else { items = [value] }
         for item in items {
-            var child = ProtoCommonDecoder(bytes: bytes, value: item, limits: limits)
+            var child = ProtoCommonDecoder(bytes: bytes, value: item, limits: limits, depth: depth)
             try body(&child)
         }
     }
