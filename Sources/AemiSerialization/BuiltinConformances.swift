@@ -83,6 +83,8 @@ extension Array: CommonDecodable where Element: CommonDecodable {
     @inlinable
     public init(from decoder: inout some CommonDecoder) throws(CodingError.Decoding) {
         var result: [Element] = []
+        let hint = decoder.elementCountHint
+        if hint > 0 { result.reserveCapacity(hint) }
         try decoder.forEachElement { elem throws(CodingError.Decoding) in
             result.append(try Element(from: &elem))
         }
@@ -108,6 +110,8 @@ extension Dictionary: CommonDecodable where Key == String, Value: CommonDecodabl
     @inlinable
     public init(from decoder: inout some CommonDecoder) throws(CodingError.Decoding) {
         var result: [String: Value] = [:]
+        let hint = decoder.elementCountHint
+        if hint > 0 { result.reserveCapacity(hint) }
         try decoder.forEachDictionaryEntry { key, elem throws(CodingError.Decoding) in
             result[key] = try Value(from: &elem)
         }

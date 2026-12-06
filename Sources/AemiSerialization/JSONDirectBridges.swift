@@ -54,6 +54,7 @@ public struct DirectCommonDecoderBridge: CommonDecoder {
     public let cursor: _FastDecodeCursor
 
     @inlinable public init(cursor: _FastDecodeCursor) { self.cursor = cursor }
+    @inlinable public var elementCountHint: Int { cursor.memberCount }
     @inlinable public func decodeNil() -> Bool { cursor.currentIsNull }
 
     @inlinable public mutating func decode(_ type: Bool.Type) throws(CodingError.Decoding) -> Bool {
@@ -74,7 +75,9 @@ public struct DirectCommonDecoderBridge: CommonDecoder {
         try mapDecode("\(T.self)") { try cursor.currentInteger(T.self) }
     }
 
-    @usableFromInline func mapDecode<R>(_ expected: String, _ work: () throws -> R) throws(CodingError.Decoding) -> R {
+    @inlinable @inline(__always) func mapDecode<R>(_ expected: String, _ work: () throws -> R) throws(CodingError
+        .Decoding) -> R
+    {
         do { return try work() } catch { throw .typeMismatch(expected: expected, context: "\(error)") }
     }
 
@@ -111,7 +114,7 @@ public struct DirectCommonDecoderBridge: CommonDecoder {
         if let err = capturedError { throw err }
     }
 
-    @usableFromInline
+    @inlinable @inline(__always)
     func walkMembers(
         _ body: (_FastDecodeCursor._FastKey, inout DirectCommonDecoderBridge) throws(CodingError.Decoding) -> Void
     ) throws(CodingError.Decoding) {

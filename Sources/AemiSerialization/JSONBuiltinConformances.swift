@@ -84,6 +84,8 @@ extension Array: JSONDecodable where Element: JSONDecodable {
     @inlinable
     public init(fromJSON cursor: AemiJSONDirectCursor) throws(CodingError.Decoding) {
         var result: [Element] = []
+        let hint = cursor.memberCount
+        if hint > 0 { result.reserveCapacity(hint) }
         var capturedError: CodingError.Decoding?
         do {
             try cursor.inner.forEachElement { vi in
@@ -118,6 +120,8 @@ extension Dictionary: JSONDecodable where Key == String, Value: JSONDecodable {
     public init(fromJSON cursor: AemiJSONDirectCursor) throws(CodingError.Decoding) {
         try cursor.requireObject()
         var result: [String: Value] = [:]
+        let hint = cursor.memberCount
+        if hint > 0 { result.reserveCapacity(hint) }
         var capturedError: CodingError.Decoding?
         cursor.forEachMember { k, vi in
             guard capturedError == nil else { return }

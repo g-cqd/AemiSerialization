@@ -58,6 +58,7 @@ public protocol CommonDecodedKey {
 public protocol CommonDecoder {
     associatedtype FieldKey: CommonDecodedKey
 
+    var elementCountHint: Int { get }
     func decodeNil() -> Bool
     mutating func decode(_ type: Bool.Type) throws(CodingError.Decoding) -> Bool
     mutating func decode(_ type: String.Type) throws(CodingError.Decoding) -> String
@@ -110,6 +111,8 @@ extension CommonEncoder where Self: ~Copyable {
 }
 
 extension CommonDecoder {
+    @inlinable public var elementCountHint: Int { 0 }
+
     /// Decodes a nested `CommonDecodable` value.
     @inlinable
     public mutating func decode<T: CommonDecodable>(_ type: T.Type) throws(CodingError.Decoding) -> T {

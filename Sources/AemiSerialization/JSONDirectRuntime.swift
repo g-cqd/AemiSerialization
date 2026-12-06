@@ -53,7 +53,7 @@ public struct AemiJSONDirectWriter: ~Copyable {
         }
     }
 
-    @inlinable
+    @inlinable @inline(__always)
     public func withRawSpan<R>(_ body: (RawSpan) throws -> R) throws -> R {
         try inner.withRawSpan(body)
     }
@@ -67,64 +67,68 @@ public struct AemiJSONDirectCursor {
     @inlinable public var memberCount: Int { inner.memberCount }
     @inlinable public var firstMemberSlot: Int { inner.firstMemberSlot }
 
-    @inlinable
+    @inlinable @inline(__always)
     public func requireObject() throws(CodingError.Decoding) {
         do { try inner.requireObject() } catch { throw .typeMismatch(expected: "object", context: "\(error)") }
     }
 
-    @inlinable
+    @inlinable @inline(__always)
     public func matchExpectedMember(at slot: Int, key: StaticString) -> (Int, Int)? {
         inner.matchExpectedMember(at: slot, key: key)
     }
 
-    @inlinable
+    @inlinable @inline(__always)
     public func forEachMember(_ body: (_FastDecodeCursor._FastKey, Int) -> Void) {
         inner.forEachMember(body)
     }
 
     @inlinable public func isNull(at vi: Int) -> Bool { vi < 0 || inner.isNullAt(vi) }
 
-    @inlinable
+    @inlinable @inline(__always)
+    func mapField<R>(_ key: StaticString, _ read: () throws -> R) throws(CodingError.Decoding) -> R {
+        do { return try read() } catch { throw .missingField("\(key): \(error)") }
+    }
+
+    @inlinable @inline(__always)
     public func stringAt(_ vi: Int, _ key: StaticString) throws(CodingError.Decoding) -> String {
-        do { return try inner.stringAt(vi, key) } catch { throw .missingField("\(key): \(error)") }
+        try mapField(key) { try inner.stringAt(vi, key) }
     }
 
     @inlinable public func stringIfPresentAt(_ vi: Int) -> String? { inner.stringIfPresentAt(vi) }
 
-    @inlinable
+    @inlinable @inline(__always)
     public func boolAt(_ vi: Int, _ key: StaticString) throws(CodingError.Decoding) -> Bool {
-        do { return try inner.boolAt(vi, key) } catch { throw .missingField("\(key): \(error)") }
+        try mapField(key) { try inner.boolAt(vi, key) }
     }
 
     @inlinable public func boolIfPresentAt(_ vi: Int) -> Bool? { inner.boolIfPresentAt(vi) }
 
-    @inlinable
+    @inlinable @inline(__always)
     public func doubleAt(_ vi: Int, _ key: StaticString) throws(CodingError.Decoding) -> Double {
-        do { return try inner.doubleAt(vi, key) } catch { throw .missingField("\(key): \(error)") }
+        try mapField(key) { try inner.doubleAt(vi, key) }
     }
 
     @inlinable public func doubleIfPresentAt(_ vi: Int) -> Double? { inner.doubleIfPresentAt(vi) }
 
-    @inlinable
+    @inlinable @inline(__always)
     public func floatAt(_ vi: Int, _ key: StaticString) throws(CodingError.Decoding) -> Float {
-        do { return try inner.floatAt(vi, key) } catch { throw .missingField("\(key): \(error)") }
+        try mapField(key) { try inner.floatAt(vi, key) }
     }
 
     @inlinable public func floatIfPresentAt(_ vi: Int) -> Float? { inner.floatIfPresentAt(vi) }
 
-    @inlinable
+    @inlinable @inline(__always)
     public func integerAt<T: FixedWidthInteger>(_ vi: Int, _ key: StaticString, _ type: T.Type)
         throws(CodingError.Decoding) -> T
     {
-        do { return try inner.integerAt(vi, key, type) } catch { throw .missingField("\(key): \(error)") }
+        try mapField(key) { try inner.integerAt(vi, key, type) }
     }
 
-    @inlinable
-    public func integerIfPresentAt<T: FixedWidthInteger>(_ vi: Int, _ type: T.Type) -> T? {
+    @inlinable public func integerIfPresentAt<T: FixedWidthInteger>(_ vi: Int, _ type: T.Type) -> T? {
         inner.integerIfPresentAt(vi, type)
     }
 
-    @inlinable
+    @inlinable @inline(__always)
     public func decodeAt<T: JSONDecodable>(_ type: T.Type, _ vi: Int, _ key: StaticString)
         throws(CodingError.Decoding) -> T
     {
@@ -132,7 +136,7 @@ public struct AemiJSONDirectCursor {
         return try T(fromJSON: AemiJSONDirectCursor(inner.cursorAt(vi)))
     }
 
-    @inlinable
+    @inlinable @inline(__always)
     public func decodeIfPresentAt<T: JSONDecodable>(_ type: T.Type, _ vi: Int)
         throws(CodingError.Decoding) -> T?
     {
@@ -140,7 +144,7 @@ public struct AemiJSONDirectCursor {
         return try T(fromJSON: AemiJSONDirectCursor(inner.cursorAt(vi)))
     }
 
-    @inlinable
+    @inlinable @inline(__always)
     public func decodeWithStrategy<S: DecodingStrategy>(
         _ vi: Int,
         _ key: StaticString,
@@ -151,7 +155,7 @@ public struct AemiJSONDirectCursor {
         return try strategy.decode(from: &bridge)
     }
 
-    @inlinable
+    @inlinable @inline(__always)
     public func decodeIfPresentWithStrategy<S: DecodingStrategy>(
         _ vi: Int,
         using strategy: S
@@ -161,7 +165,7 @@ public struct AemiJSONDirectCursor {
         return try strategy.decode(from: &bridge)
     }
 
-    @inlinable
+    @inlinable @inline(__always)
     public func singleEnumCase() throws(CodingError.Decoding) -> (_FastDecodeCursor._FastKey, AemiJSONDirectCursor) {
         do {
             let (k, c) = try inner.singleEnumCase()
@@ -171,7 +175,7 @@ public struct AemiJSONDirectCursor {
         }
     }
 
-    @inlinable
+    @inlinable @inline(__always)
     public func unknownEnumCase(_ key: _FastDecodeCursor._FastKey) -> CodingError.Decoding {
         .unknownCase("\(inner.unknownEnumCase(key))")
     }
