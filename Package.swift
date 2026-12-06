@@ -21,7 +21,7 @@ let package = Package(
     ],
     dependencies: [
         .package(url: "https://github.com/g-cqd/Aemi.git", from: "0.1.1"),
-        .package(url: "https://github.com/g-cqd/AemiJSON.git", from: "0.2.3"),
+        .package(url: "https://github.com/g-cqd/AemiJSON.git", from: "0.2.4"),
         .package(url: "https://github.com/g-cqd/AemiProtobuf.git", from: "0.1.1"),
         .package(url: "https://github.com/g-cqd/AemiHMMML.git", from: "0.1.1"),
         .package(url: "https://github.com/g-cqd/AemiCSV.git", from: "0.1.1"),

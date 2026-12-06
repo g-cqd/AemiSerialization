@@ -3,13 +3,17 @@ import AemiJSONCodable
 /// Shared default conformance for all fixed-width integers on `JSONCodable`.
 public protocol _IntegerJSONCodable: FixedWidthInteger, JSONCodable {}
 extension _IntegerJSONCodable {
-    @inlinable public func encodeJSON(to writer: inout AemiJSONDirectWriter) throws(CodingError.Encoding) {
+    @inlinable @inline(__always)
+    public func encodeJSON(to writer: inout AemiJSONDirectWriter) throws(CodingError.Encoding) {
         writer.integer(self)
     }
-    @inlinable public init(fromJSON cursor: AemiJSONDirectCursor) throws(CodingError.Decoding) {
-        do { self = try cursor.inner.currentInteger(Self.self) } catch {
-            throw .typeMismatch(expected: "\(Self.self)", context: "\(error)")
+    @inlinable @inline(__always)
+    public init(fromJSON cursor: AemiJSONDirectCursor) throws(CodingError.Decoding) {
+        if let v = cursor.inner.currentIntegerOrNil(Self.self) {
+            self = v
+            return
         }
+        throw .typeMismatch(expected: "\(Self.self)", context: "json")
     }
 }
 
@@ -25,46 +29,62 @@ extension UInt32: _IntegerJSONCodable {}
 extension UInt64: _IntegerJSONCodable {}
 
 extension Bool: JSONCodable {
-    @inlinable public func encodeJSON(to writer: inout AemiJSONDirectWriter) throws(CodingError.Encoding) {
+    @inlinable @inline(__always) public func encodeJSON(to writer: inout AemiJSONDirectWriter) throws(CodingError
+        .Encoding)
+    {
         writer.bool(self)
     }
-    @inlinable public init(fromJSON cursor: AemiJSONDirectCursor) throws(CodingError.Decoding) {
-        do { self = try cursor.inner.currentBool() } catch {
-            throw .typeMismatch(expected: "Bool", context: "\(error)")
+    @inlinable @inline(__always) public init(fromJSON cursor: AemiJSONDirectCursor) throws(CodingError.Decoding) {
+        if let v = cursor.inner.currentBoolOrNil() {
+            self = v
+            return
         }
+        throw .typeMismatch(expected: "Bool", context: "json")
     }
 }
 
 extension String: JSONCodable {
-    @inlinable public func encodeJSON(to writer: inout AemiJSONDirectWriter) throws(CodingError.Encoding) {
+    @inlinable @inline(__always) public func encodeJSON(to writer: inout AemiJSONDirectWriter) throws(CodingError
+        .Encoding)
+    {
         writer.string(self)
     }
-    @inlinable public init(fromJSON cursor: AemiJSONDirectCursor) throws(CodingError.Decoding) {
-        do { self = try cursor.inner.currentString() } catch {
-            throw .typeMismatch(expected: "String", context: "\(error)")
+    @inlinable @inline(__always) public init(fromJSON cursor: AemiJSONDirectCursor) throws(CodingError.Decoding) {
+        if let v = cursor.inner.currentStringOrNil() {
+            self = v
+            return
         }
+        throw .typeMismatch(expected: "String", context: "json")
     }
 }
 
 extension Double: JSONCodable {
-    @inlinable public func encodeJSON(to writer: inout AemiJSONDirectWriter) throws(CodingError.Encoding) {
+    @inlinable @inline(__always) public func encodeJSON(to writer: inout AemiJSONDirectWriter) throws(CodingError
+        .Encoding)
+    {
         try writer.double(self)
     }
-    @inlinable public init(fromJSON cursor: AemiJSONDirectCursor) throws(CodingError.Decoding) {
-        do { self = try cursor.inner.currentDouble() } catch {
-            throw .typeMismatch(expected: "Double", context: "\(error)")
+    @inlinable @inline(__always) public init(fromJSON cursor: AemiJSONDirectCursor) throws(CodingError.Decoding) {
+        if let v = cursor.inner.currentDoubleOrNil() {
+            self = v
+            return
         }
+        throw .typeMismatch(expected: "Double", context: "json")
     }
 }
 
 extension Float: JSONCodable {
-    @inlinable public func encodeJSON(to writer: inout AemiJSONDirectWriter) throws(CodingError.Encoding) {
+    @inlinable @inline(__always) public func encodeJSON(to writer: inout AemiJSONDirectWriter) throws(CodingError
+        .Encoding)
+    {
         try writer.float(self)
     }
-    @inlinable public init(fromJSON cursor: AemiJSONDirectCursor) throws(CodingError.Decoding) {
-        do { self = try cursor.inner.currentFloat() } catch {
-            throw .typeMismatch(expected: "Float", context: "\(error)")
+    @inlinable @inline(__always) public init(fromJSON cursor: AemiJSONDirectCursor) throws(CodingError.Decoding) {
+        if let v = cursor.inner.currentFloatOrNil() {
+            self = v
+            return
         }
+        throw .typeMismatch(expected: "Float", context: "json")
     }
 }
 
@@ -83,19 +103,13 @@ extension Array: JSONEncodable where Element: JSONEncodable {
 extension Array: JSONDecodable where Element: JSONDecodable {
     @inlinable
     public init(fromJSON cursor: AemiJSONDirectCursor) throws(CodingError.Decoding) {
+        guard cursor.inner.isArray else { throw .typeMismatch(expected: "array", context: "json") }
         var result: [Element] = []
         let hint = cursor.memberCount
         if hint > 0 { result.reserveCapacity(hint) }
-        var capturedError: CodingError.Decoding?
-        do {
-            try cursor.inner.forEachElement { vi in
-                guard capturedError == nil else { return }
-                do throws(CodingError.Decoding) {
-                    result.append(try Element(fromJSON: AemiJSONDirectCursor(cursor.inner.cursorAt(vi))))
-                } catch { capturedError = error }
-            }
-        } catch { throw .typeMismatch(expected: "array", context: "\(error)") }
-        if let err = capturedError { throw err }
+        try cursor.inner.forEachElement { vi throws(CodingError.Decoding) in
+            result.append(try Element(fromJSON: AemiJSONDirectCursor(cursor.inner.cursorAt(vi))))
+        }
         self = result
     }
 }
@@ -118,18 +132,13 @@ extension Dictionary: JSONEncodable where Key == String, Value: JSONEncodable {
 extension Dictionary: JSONDecodable where Key == String, Value: JSONDecodable {
     @inlinable
     public init(fromJSON cursor: AemiJSONDirectCursor) throws(CodingError.Decoding) {
-        try cursor.requireObject()
+        guard cursor.inner.isObject else { throw .typeMismatch(expected: "object", context: "json") }
         var result: [String: Value] = [:]
         let hint = cursor.memberCount
         if hint > 0 { result.reserveCapacity(hint) }
-        var capturedError: CodingError.Decoding?
-        cursor.forEachMember { k, vi in
-            guard capturedError == nil else { return }
-            do throws(CodingError.Decoding) {
-                result[k.decodedString()] = try Value(fromJSON: AemiJSONDirectCursor(cursor.inner.cursorAt(vi)))
-            } catch { capturedError = error }
+        try cursor.inner.forEachMember { k, vi throws(CodingError.Decoding) in
+            result[k.decodedString()] = try Value(fromJSON: AemiJSONDirectCursor(cursor.inner.cursorAt(vi)))
         }
-        if let err = capturedError { throw err }
         self = result
     }
 }

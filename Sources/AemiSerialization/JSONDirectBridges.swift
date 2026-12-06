@@ -43,88 +43,75 @@ public struct DirectJSONKey: CommonDecodedKey {
     public let raw: _FastDecodeCursor._FastKey
 
     @inlinable public init(_ raw: _FastDecodeCursor._FastKey) { self.raw = raw }
-    @inlinable public func matches(_ expected: StaticString) -> Bool { raw.matches(expected) }
-    @inlinable public func matchesInt(_ expected: Int) -> Bool { false }
+    @inlinable @inline(__always) public func matches(_ expected: StaticString) -> Bool { raw.matches(expected) }
+    @inlinable @inline(__always) public func matchesInt(_ expected: Int) -> Bool { false }
     @inlinable public func stringDescription() -> String { raw.decodedString() }
 }
 
-/// `CommonDecoder` backed directly by `AemiJSONCodable._FastDecodeCursor` (SIMD Stage-1 tape).
+/// `CommonDecoder` backed directly by `AemiJSONCodable._FastDecodeCursor` (SIMD Stage-1 tape, zero-throw hot path).
 public struct DirectCommonDecoderBridge: CommonDecoder {
     public typealias FieldKey = DirectJSONKey
     public let cursor: _FastDecodeCursor
 
     @inlinable public init(cursor: _FastDecodeCursor) { self.cursor = cursor }
-    @inlinable public var elementCountHint: Int { cursor.memberCount }
-    @inlinable public func decodeNil() -> Bool { cursor.currentIsNull }
+    @inlinable @inline(__always) public var elementCountHint: Int { cursor.memberCount }
+    @inlinable @inline(__always) public func decodeNil() -> Bool { cursor.currentIsNull }
 
-    @inlinable public mutating func decode(_ type: Bool.Type) throws(CodingError.Decoding) -> Bool {
-        try mapDecode("Bool") { try cursor.currentBool() }
+    @inlinable @inline(__always) public mutating func decode(_ type: Bool.Type) throws(CodingError.Decoding) -> Bool {
+        if let v = cursor.currentBoolOrNil() { return v }
+        throw .typeMismatch(expected: "Bool", context: "json")
     }
-    @inlinable public mutating func decode(_ type: String.Type) throws(CodingError.Decoding) -> String {
-        try mapDecode("String") { try cursor.currentString() }
+    @inlinable @inline(__always) public mutating func decode(_ type: String.Type) throws(CodingError.Decoding) -> String
+    {
+        if let v = cursor.currentStringOrNil() { return v }
+        throw .typeMismatch(expected: "String", context: "json")
     }
-    @inlinable public mutating func decode(_ type: Double.Type) throws(CodingError.Decoding) -> Double {
-        try mapDecode("Double") { try cursor.currentDouble() }
+    @inlinable @inline(__always) public mutating func decode(_ type: Double.Type) throws(CodingError.Decoding) -> Double
+    {
+        if let v = cursor.currentDoubleOrNil() { return v }
+        throw .typeMismatch(expected: "Double", context: "json")
     }
-    @inlinable public mutating func decode(_ type: Float.Type) throws(CodingError.Decoding) -> Float {
-        try mapDecode("Float") { try cursor.currentFloat() }
+    @inlinable @inline(__always) public mutating func decode(_ type: Float.Type) throws(CodingError.Decoding) -> Float {
+        if let v = cursor.currentFloatOrNil() { return v }
+        throw .typeMismatch(expected: "Float", context: "json")
     }
-    @inlinable public mutating func decodeInteger<T: FixedWidthInteger>(_ type: T.Type)
+    @inlinable @inline(__always) public mutating func decodeInteger<T: FixedWidthInteger>(_ type: T.Type)
         throws(CodingError.Decoding) -> T
     {
-        try mapDecode("\(T.self)") { try cursor.currentInteger(T.self) }
-    }
-
-    @inlinable @inline(__always) func mapDecode<R>(_ expected: String, _ work: () throws -> R) throws(CodingError
-        .Decoding) -> R
-    {
-        do { return try work() } catch { throw .typeMismatch(expected: expected, context: "\(error)") }
-    }
-
-    @inlinable
-    public mutating func forEachField(
-        _ body: (DirectJSONKey, inout DirectCommonDecoderBridge) throws(CodingError.Decoding) -> Void
-    ) throws(CodingError.Decoding) {
-        try walkMembers { key, child throws(CodingError.Decoding) in
-            try body(DirectJSONKey(key), &child)
-        }
-    }
-
-    @inlinable
-    public mutating func forEachDictionaryEntry(
-        _ body: (String, inout DirectCommonDecoderBridge) throws(CodingError.Decoding) -> Void
-    ) throws(CodingError.Decoding) {
-        try walkMembers { key, child throws(CodingError.Decoding) in
-            try body(key.decodedString(), &child)
-        }
-    }
-
-    @inlinable
-    public mutating func forEachElement(
-        _ body: (inout DirectCommonDecoderBridge) throws(CodingError.Decoding) -> Void
-    ) throws(CodingError.Decoding) {
-        var capturedError: CodingError.Decoding?
-        do {
-            try cursor.forEachElement { vi in
-                guard capturedError == nil else { return }
-                var child = DirectCommonDecoderBridge(cursor: cursor.cursorAt(vi))
-                do throws(CodingError.Decoding) { try body(&child) } catch { capturedError = error }
-            }
-        } catch { throw .typeMismatch(expected: "array", context: "\(error)") }
-        if let err = capturedError { throw err }
+        if let v = cursor.currentIntegerOrNil(T.self) { return v }
+        throw .typeMismatch(expected: "\(T.self)", context: "json")
     }
 
     @inlinable @inline(__always)
-    func walkMembers(
-        _ body: (_FastDecodeCursor._FastKey, inout DirectCommonDecoderBridge) throws(CodingError.Decoding) -> Void
+    public mutating func forEachField(
+        _ body: (DirectJSONKey, inout DirectCommonDecoderBridge) throws(CodingError.Decoding) -> Void
     ) throws(CodingError.Decoding) {
-        do { try cursor.requireObject() } catch { throw .typeMismatch(expected: "object", context: "\(error)") }
-        var capturedError: CodingError.Decoding?
-        cursor.forEachMember { k, vi in
-            guard capturedError == nil else { return }
+        guard cursor.isObject else { throw .typeMismatch(expected: "object", context: "json") }
+        try cursor.forEachMember { k, vi throws(CodingError.Decoding) in
             var child = DirectCommonDecoderBridge(cursor: cursor.cursorAt(vi))
-            do throws(CodingError.Decoding) { try body(k, &child) } catch { capturedError = error }
+            try body(DirectJSONKey(k), &child)
         }
-        if let err = capturedError { throw err }
+    }
+
+    @inlinable @inline(__always)
+    public mutating func forEachDictionaryEntry(
+        _ body: (String, inout DirectCommonDecoderBridge) throws(CodingError.Decoding) -> Void
+    ) throws(CodingError.Decoding) {
+        guard cursor.isObject else { throw .typeMismatch(expected: "object", context: "json") }
+        try cursor.forEachMember { k, vi throws(CodingError.Decoding) in
+            var child = DirectCommonDecoderBridge(cursor: cursor.cursorAt(vi))
+            try body(k.decodedString(), &child)
+        }
+    }
+
+    @inlinable @inline(__always)
+    public mutating func forEachElement(
+        _ body: (inout DirectCommonDecoderBridge) throws(CodingError.Decoding) -> Void
+    ) throws(CodingError.Decoding) {
+        guard cursor.isArray else { throw .typeMismatch(expected: "array", context: "json") }
+        try cursor.forEachElement { vi throws(CodingError.Decoding) in
+            var child = DirectCommonDecoderBridge(cursor: cursor.cursorAt(vi))
+            try body(&child)
+        }
     }
 }
