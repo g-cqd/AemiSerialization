@@ -23,7 +23,8 @@ enum CommonCodegen {
         stmts.append(contentsOf: items)
         stmts.append("try encoder.endObject()")
         return """
-            \(access)func encode(to encoder: inout some CommonEncoder & ~Copyable) throws(CodingError.Encoding) {
+            @_specialize(exported: true, where E == DirectCommonEncoderBridge)
+            \(access)func encode<E: CommonEncoder & ~Copyable>(to encoder: inout E) throws(CodingError.Encoding) {
                     \(stmts.joined(separator: "\n        "))
                 }
             """
@@ -32,7 +33,8 @@ enum CommonCodegen {
     static func decodeStruct(_ fields: [FieldSpec], access: String) -> String {
         if fields.isEmpty {
             return """
-                \(access)init(from decoder: inout some CommonDecoder) throws(CodingError.Decoding) {
+                @_specialize(exported: true, where D == DirectCommonDecoderBridge)
+                \(access)init<D: CommonDecoder>(from decoder: inout D) throws(CodingError.Decoding) {
                         try decoder.forEachField { _, _ throws(CodingError.Decoding) in }
                         self.init()
                     }
@@ -68,7 +70,8 @@ enum CommonCodegen {
         }
         lines.append("self.init(\(args.joined(separator: ", ")))")
         return """
-            \(access)init(from decoder: inout some CommonDecoder) throws(CodingError.Decoding) {
+            @_specialize(exported: true, where D == DirectCommonDecoderBridge)
+            \(access)init<D: CommonDecoder>(from decoder: inout D) throws(CodingError.Decoding) {
                     \(lines.joined(separator: "\n        "))
                 }
             """
@@ -109,7 +112,8 @@ enum CommonCodegen {
             }
         )
         return """
-            \(access)func encode(to encoder: inout some CommonEncoder & ~Copyable) throws(CodingError.Encoding) {
+            @_specialize(exported: true, where E == DirectCommonEncoderBridge)
+            \(access)func encode<E: CommonEncoder & ~Copyable>(to encoder: inout E) throws(CodingError.Encoding) {
                     try encoder.beginObject(fieldCount: 1)
                     switch self {
                     \(arms)
@@ -151,7 +155,8 @@ enum CommonCodegen {
             unknownBranch: "throw .unknownCase(__ck.stringDescription())"
         )
         return """
-            \(access)init(from decoder: inout some CommonDecoder) throws(CodingError.Decoding) {
+            @_specialize(exported: true, where D == DirectCommonDecoderBridge)
+            \(access)init<D: CommonDecoder>(from decoder: inout D) throws(CodingError.Decoding) {
                     var __result: Self? = nil
                     try decoder.forEachField { __ck, __payload throws(CodingError.Decoding) in
                         guard __result == nil else { throw .malformedInput("Expected single-key enum object") }

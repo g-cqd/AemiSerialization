@@ -30,7 +30,8 @@ final class MacroExpansionTests: XCTestCase {
                 }
 
                 extension User: CommonEncodable, CommonDecodable {
-                    func encode(to encoder: inout some CommonEncoder & ~Copyable) throws(CodingError.Encoding) {
+                    @_specialize(exported: true, where E == DirectCommonEncoderBridge)
+                    func encode<E: CommonEncoder & ~Copyable>(to encoder: inout E) throws(CodingError.Encoding) {
                         try encoder.beginObject(fieldCount: 2)
                         try encoder.encodeFieldKey(CodingFieldKey("user_id"), isFirst: true)
                         try (self.id).encode(to: &encoder)
@@ -38,7 +39,8 @@ final class MacroExpansionTests: XCTestCase {
                         try (self.name).encode(to: &encoder)
                         try encoder.endObject()
                     }
-                    init(from decoder: inout some CommonDecoder) throws(CodingError.Decoding) {
+                    @_specialize(exported: true, where D == DirectCommonDecoderBridge)
+                    init<D: CommonDecoder>(from decoder: inout D) throws(CodingError.Decoding) {
                         var __f_0: Int? = nil
                         var __f_1: String? = nil
                         try decoder.forEachField { __k, __val throws(CodingError.Decoding) in
