@@ -1,0 +1,19 @@
+{
+  "quality": {
+    "discipline": {
+      "shipped": [
+        "Sources/AemiSerialization",
+        "Sources/AemiSerializationJSON",
+        "Sources/AemiSerializationProtobuf",
+        "Sources/AemiSerializationHMMML",
+        "Sources/AemiSerializationCSV"
+      ],
+      "forceUnwrap": true,
+      "rules": [
+        "strtod",
+        "inline-prng",
+        "wall-clock"
+      ]
+    }
+  }
+}

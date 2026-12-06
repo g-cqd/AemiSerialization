@@ -1,0 +1,17 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  ci:
+    uses: g-cqd/swift-ci/.github/workflows/swift-ci.yml@11eade6b484aed5cf0b54da9582f3ab56acc5aee # v0.1.4
