@@ -23,7 +23,7 @@ enum CommonCodegen {
         stmts.append(contentsOf: items)
         stmts.append("try encoder.endObject()")
         return """
-            @_specialize(exported: true, where E == DirectCommonEncoderBridge)
+            @_specialize(where E == DirectCommonEncoderBridge)
             \(access)func encode<E: CommonEncoder & ~Copyable>(to encoder: inout E) throws(CodingError.Encoding) {
                     \(stmts.joined(separator: "\n        "))
                 }
@@ -33,7 +33,7 @@ enum CommonCodegen {
     static func decodeStruct(_ fields: [FieldSpec], access: String) -> String {
         if fields.isEmpty {
             return """
-                @_specialize(exported: true, where D == DirectCommonDecoderBridge)
+                @_specialize(where D == DirectCommonDecoderBridge)
                 \(access)init<D: CommonDecoder>(from decoder: inout D) throws(CodingError.Decoding) {
                         try decoder.forEachField { _, _ throws(CodingError.Decoding) in }
                         self.init()
@@ -70,7 +70,7 @@ enum CommonCodegen {
         }
         lines.append("self.init(\(args.joined(separator: ", ")))")
         return """
-            @_specialize(exported: true, where D == DirectCommonDecoderBridge)
+            @_specialize(where D == DirectCommonDecoderBridge)
             \(access)init<D: CommonDecoder>(from decoder: inout D) throws(CodingError.Decoding) {
                     \(lines.joined(separator: "\n        "))
                 }
@@ -112,7 +112,7 @@ enum CommonCodegen {
             }
         )
         return """
-            @_specialize(exported: true, where E == DirectCommonEncoderBridge)
+            @_specialize(where E == DirectCommonEncoderBridge)
             \(access)func encode<E: CommonEncoder & ~Copyable>(to encoder: inout E) throws(CodingError.Encoding) {
                     try encoder.beginObject(fieldCount: 1)
                     switch self {
@@ -155,7 +155,7 @@ enum CommonCodegen {
             unknownBranch: "throw .unknownCase(__ck.stringDescription())"
         )
         return """
-            @_specialize(exported: true, where D == DirectCommonDecoderBridge)
+            @_specialize(where D == DirectCommonDecoderBridge)
             \(access)init<D: CommonDecoder>(from decoder: inout D) throws(CodingError.Decoding) {
                     var __result: Self? = nil
                     try decoder.forEachField { __ck, __payload throws(CodingError.Decoding) in
