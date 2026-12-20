@@ -20,11 +20,11 @@ let package = Package(
         .library(name: "AemiSerializationCSV", targets: ["AemiSerializationCSV"])
     ],
     dependencies: [
-        .package(url: "https://github.com/g-cqd/Aemi.git", from: "0.1.10"),
+        .package(url: "https://github.com/g-cqd/Aemi.git", from: "0.1.12"),
         .package(url: "https://github.com/g-cqd/AemiJSON.git", from: "0.2.9"),
         .package(url: "https://github.com/g-cqd/AemiProtobuf.git", from: "0.1.3"),
         .package(url: "https://github.com/g-cqd/AemiHMMML.git", from: "0.1.3"),
-        .package(url: "https://github.com/g-cqd/AemiCSV.git", from: "1.1.2"),
+        .package(url: "https://github.com/g-cqd/AemiCSV.git", from: "1.1.3"),
         .package(url: "https://github.com/swiftlang/swift-syntax.git", "603.0.0" ..< "605.0.0")
     ],
     targets: [
